@@ -8,7 +8,7 @@
 <section class="result-header">
     <div class="result-header-copy">
         <span class="section-kicker">Investigation Dashboard</span>
-        <h1>Phishing Triage Console</h1>
+        <h1>Phishing Review Console</h1>
         <p>Analysis ID <span class="mono">{{ analysis.analysis_id }}</span> · Generated {{ analysis.analyzed_at }}</p>
         <div class="result-head-meta">
             <span class="hud-pill"><i data-lucide="shield-alert"></i>{{ analysis.severity }} Priority</span>
@@ -36,7 +36,7 @@
     <article class="glass-card banner-card">
         <span class="mini-label">Flagged Destinations</span>
         <strong class="banner-value">{{ analysis.statistics.suspicious_url_count }}</strong>
-        <p>Linked destinations requiring analyst review.</p>
+        <p>Linked destinations flagged for review.</p>
     </article>
     <article class="glass-card banner-card">
         <span class="mini-label">High-Confidence Signals</span>
@@ -91,10 +91,10 @@
     <article class="glass-card executive-card">
         <div class="panel-header">
             <div>
-                <span class="section-kicker">Executive Summary</span>
+                <span class="section-kicker">Summary</span>
                 <h2>{{ analysis.verdict }}</h2>
             </div>
-            <span class="panel-badge">SOC-ready summary</span>
+            <span class="panel-badge">Summary view</span>
         </div>
         <p class="executive-summary">{{ analysis.executive_summary }}</p>
         <div class="summary-banner severity-banner-{{ analysis.severity|lower }}">
@@ -158,7 +158,7 @@
         <div class="panel-header">
             <div>
                 <span class="section-kicker">Triggered Rules</span>
-                <h2>Analyst Findings</h2>
+                <h2>Findings</h2>
             </div>
             <span class="panel-badge">{{ analysis.findings|length }} rules fired</span>
         </div>
@@ -228,7 +228,7 @@
         </div>
         {% else %}
         <div class="empty-state">
-            <i data-lucide="sparkles"></i>
+            <i data-lucide="scan-search"></i>
             <p>No strong social-engineering phrases were extracted.</p>
         </div>
         {% endif %}

@@ -10,13 +10,13 @@
     }
 
     function findSampleById(sampleId) {
-        const groups = window.PHISHGUARD_SAMPLES || {};
+        const groups = window.PHISHGUARD_SAMPLE_LIBRARY || {};
         const combined = [...(groups.phishing || []), ...(groups.legitimate || [])];
         return combined.find((sample) => sample.id === sampleId);
     }
 
     function randomSample(type) {
-        const samples = (window.PHISHGUARD_SAMPLES && window.PHISHGUARD_SAMPLES[type]) || [];
+        const samples = (window.PHISHGUARD_SAMPLE_LIBRARY && window.PHISHGUARD_SAMPLE_LIBRARY[type]) || [];
         if (!samples.length) {
             return null;
         }
@@ -227,7 +227,7 @@
             `Severity: ${analysis.severity}`,
             `Confidence: ${analysis.confidence}%`,
             "",
-            "Executive Summary",
+            "Summary",
             analysis.executive_summary,
             "",
             "Verdict",

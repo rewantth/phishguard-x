@@ -1,4 +1,4 @@
-"""Shared constants and curated sample data for PhishGuard X."""
+"""Shared constants and sample data for PhishGuard X."""
 
 from __future__ import annotations
 
@@ -251,7 +251,7 @@ BRAND_DOMAINS = {
 
 TRUST_WORDING = {"secure", "trusted", "official", "safe", "protected", "account", "verify"}
 
-DEMO_SAMPLES = {
+SAMPLE_LIBRARY = {
     "phishing": [
         {
             "id": "phish_microsoft_suspension",
@@ -270,7 +270,10 @@ DEMO_SAMPLES = {
             "urls_text": "http://secure-microsoft-login.xyz/account-security/verify?redirect=https%3A%2F%2Fportal.office.com",
             "displayed_link_text": "https://portal.office.com/secure-message",
             "actual_destination_url": "http://secure-microsoft-login.xyz/account-security/verify?redirect=https%3A%2F%2Fportal.office.com",
-            "raw_headers": "Received: placeholder-for-future-header-analysis\nReply-To: support@secure-microsoft-login.xyz",
+            "raw_headers": (
+                "Received: from secure-microsoft-login.xyz (198.51.100.24)\n"
+                "Reply-To: support@secure-microsoft-login.xyz"
+            ),
         },
         {
             "id": "phish_bank_verification",

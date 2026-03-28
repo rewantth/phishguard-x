@@ -5,7 +5,7 @@ from __future__ import annotations
 from flask import Flask, jsonify, render_template, request
 
 from analyzer import analyze_email_threat
-from constants import CATEGORY_DEFINITIONS, DEMO_SAMPLES
+from constants import CATEGORY_DEFINITIONS, SAMPLE_LIBRARY
 
 
 app = Flask(__name__)
@@ -29,7 +29,7 @@ def empty_form_data() -> dict[str, str]:
 def index():
     return render_template(
         "index.html",
-        demo_samples=DEMO_SAMPLES,
+        sample_library=SAMPLE_LIBRARY,
         category_definitions=CATEGORY_DEFINITIONS,
         form_data=empty_form_data(),
         error=None,
@@ -53,7 +53,7 @@ def analyze():
     except ValueError as exc:
         return render_template(
             "index.html",
-            demo_samples=DEMO_SAMPLES,
+            sample_library=SAMPLE_LIBRARY,
             category_definitions=CATEGORY_DEFINITIONS,
             form_data=payload,
             error=str(exc),
@@ -61,7 +61,7 @@ def analyze():
     return render_template(
         "result.html",
         analysis=analysis_result,
-        demo_samples=DEMO_SAMPLES,
+        sample_library=SAMPLE_LIBRARY,
         category_definitions=CATEGORY_DEFINITIONS,
     )
 
@@ -85,7 +85,7 @@ def health():
 def handle_not_found(_error):
     return render_template(
         "index.html",
-        demo_samples=DEMO_SAMPLES,
+        sample_library=SAMPLE_LIBRARY,
         category_definitions=CATEGORY_DEFINITIONS,
         form_data=empty_form_data(),
         error="The requested page was not found.",
@@ -96,7 +96,7 @@ def handle_not_found(_error):
 def handle_server_error(_error):
     return render_template(
         "index.html",
-        demo_samples=DEMO_SAMPLES,
+        sample_library=SAMPLE_LIBRARY,
         category_definitions=CATEGORY_DEFINITIONS,
         form_data=empty_form_data(),
         error="An unexpected server error occurred during analysis.",

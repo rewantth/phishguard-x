@@ -53,7 +53,7 @@
                     </span>
                     <span class="hud-pill subtle">
                         <i data-lucide="shield"></i>
-                        Analyst Workspace
+                        Review Workspace
                     </span>
                 </div>
             </div>
@@ -76,10 +76,10 @@
                     </span>
                     <div>
                         <h4>PhishGuard X</h4>
-                        <span>Premium anti-phishing intelligence workspace</span>
+                        <span>Phishing analysis workspace</span>
                     </div>
                 </div>
-                <p>Enterprise-style phishing triage, intelligence heuristics, and executive-grade threat reporting for defenders.</p>
+                <p>Phishing triage, domain heuristics, and structured threat reporting for defenders.</p>
             </div>
             <div>
                 <h4>Use Cases</h4>
@@ -87,18 +87,18 @@
                     <li>SOC triage</li>
                     <li>Email security review</li>
                     <li>Phishing response</li>
-                    <li>Detection engineering demos</li>
+                    <li>Threat review</li>
                 </ul>
             </div>
             <div>
                 <h4>Safety</h4>
-                <p>This product is designed for defensive cybersecurity, phishing awareness, and secure analysis workflows only.</p>
+                <p>This product is limited to defensive phishing analysis and awareness workflows.</p>
             </div>
         </div>
     </footer>
 
     <script>
-        window.PHISHGUARD_SAMPLES = {{ demo_samples | default({}, true) | tojson }};
+        window.PHISHGUARD_SAMPLE_LIBRARY = {{ sample_library | default({}, true) | tojson }};
         window.PHISHGUARD_CATEGORY_LABELS = {{ category_definitions | default({}, true) | tojson }};
     </script>
     {% block page_data %}{% endblock %}

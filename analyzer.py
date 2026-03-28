@@ -154,9 +154,9 @@ def analyze_email_threat(payload: dict[str, Any]) -> dict[str, Any]:
         "suspicious_urls": url_results["suspicious_urls"],
         "domain_analysis": domain_results["assessment"],
         "header_analysis_status": (
-            "Raw headers were supplied but v1 reserves advanced header parsing for a future enhancement."
+            "Raw headers were supplied, but advanced header parsing is not enabled in this release."
             if normalized.raw_headers
-            else "No raw headers were provided for placeholder analysis."
+            else "No raw headers were provided."
         ),
     }
     result["recommendations"] = build_recommendations(result)

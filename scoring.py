@@ -35,7 +35,7 @@ def calculate_confidence(findings: list[Finding], category_scores: dict[str, int
     if confidence_score >= 80:
         explanation = "Confidence is high because multiple independent signal layers agree on the risk assessment."
     elif confidence_score >= 60:
-        explanation = "Confidence is moderate-to-high; several signal families support the verdict, though not all are conclusive."
+        explanation = "Confidence is moderately high because several signal families support the result, though not all are conclusive."
     elif confidence_score >= 40:
         explanation = "Confidence is moderate; the message shows caution indicators, but evidence is not uniformly strong."
     else:
@@ -60,14 +60,14 @@ def build_executive_summary(
 
     if severity == "Critical":
         return (
-            f"Critical phishing likelihood detected. {total_findings} analyst findings were triggered, with the "
-            f"strongest risk concentration in {', '.join(dominant_categories[:2]) or 'multiple layers'}. "
-            f"{suspicious_url_count} suspicious link destination(s) and a sender risk score of {sender_risk_score}/100 reinforce the verdict."
+            f"Critical phishing likelihood detected. {total_findings} findings were triggered, with the strongest "
+            f"risk concentration in {', '.join(dominant_categories[:2]) or 'multiple layers'}. "
+            f"{suspicious_url_count} suspicious destination(s) and a sender risk score of {sender_risk_score}/100 support this result."
         )
     if severity == "High":
         return (
             f"High-risk message. Multiple deception signals were identified across "
-            f"{', '.join(dominant_categories[:2]) or 'the analyzed layers'}, and {suspicious_url_count} linked destination(s) require investigation."
+            f"{', '.join(dominant_categories[:2]) or 'the analyzed layers'}, and {suspicious_url_count} linked destination(s) require review."
         )
     if severity == "Medium":
         return (

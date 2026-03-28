@@ -1,4 +1,4 @@
-"""Enterprise-style domain intelligence heuristics for PhishGuard X."""
+"""Domain intelligence heuristics for PhishGuard X."""
 
 from __future__ import annotations
 

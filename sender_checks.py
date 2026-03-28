@@ -88,13 +88,13 @@ def analyze_sender_identity(
         findings.append(
             build_finding(
                 rule_id="SND-FREE-002",
-                title="Free email provider used for an enterprise-style identity",
+                title="Free email provider used for a corporate identity",
                 category="sender_identity_risk",
                 severity="high",
                 score_contribution=18,
                 explanation=(
                     "The sender claims a business, security, payroll, or brand identity while using a free email "
-                    "provider, which is unusual for legitimate enterprise notifications."
+                    "provider, which is unusual for legitimate corporate notifications."
                 ),
                 evidence=[registered_domain, *summarize_list(corporate_role_hits or brand_mentions)],
                 affected_input="sender_display_name,sender_email_address",
