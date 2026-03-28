@@ -1,0 +1,395 @@
+{% extends "base.html" %}
+
+{% block title %}PhishGuard X | Advanced Email & URL Threat Analysis{% endblock %}
+
+{% block body_class %}landing-view{% endblock %}
+
+{% block content %}
+<section class="hero-shell">
+    <div class="hero-copy">
+        <div class="hero-label-row">
+            <div class="eyebrow">
+                <span class="status-dot"></span>
+                Enterprise defensive phishing analytics
+            </div>
+            <span class="hero-ops-pill">
+                <i data-lucide="sparkles"></i>
+                SOC-grade UX
+            </span>
+        </div>
+        <h1>Advanced Email &amp; URL Threat Analysis for Phishing Detection</h1>
+        <p class="hero-lead">
+            PhishGuard X combines sender identity analysis, social-engineering detection, URL inspection,
+            and domain intelligence heuristics into a premium investigation workflow built for SOC teams,
+            detection engineers, and phishing response analysts.
+        </p>
+        <div class="badge-row">
+            <span class="feature-pill">Rule-based detection engine</span>
+            <span class="feature-pill">Weighted risk scoring</span>
+            <span class="feature-pill">Analyst-ready investigation dashboard</span>
+            <span class="feature-pill">Chart-driven threat visualization</span>
+        </div>
+        <div class="cta-row">
+            <a href="#analysis-panel" class="btn btn-primary btn-large">Launch Analysis</a>
+            <a href="#feature-highlights" class="btn btn-secondary btn-large">View Platform Capabilities</a>
+        </div>
+        <div class="hero-analytics-strip">
+            <article class="analytics-tile">
+                <span>Detection Model</span>
+                <strong>Weighted + Explainable</strong>
+                <p>Every rule returns evidence, remediation, and confidence.</p>
+            </article>
+            <article class="analytics-tile">
+                <span>Analyst Experience</span>
+                <strong>Investigation-First</strong>
+                <p>Purpose-built for phishing triage, not generic form processing.</p>
+            </article>
+            <article class="analytics-tile">
+                <span>Demo Readiness</span>
+                <strong>Sample-Powered</strong>
+                <p>Includes realistic phishing and legitimate scenarios for walkthroughs.</p>
+            </article>
+        </div>
+    </div>
+    <div class="hero-panel glass-card">
+        <div class="hero-panel-header">
+            <span class="panel-kicker">Threat Console Snapshot</span>
+            <span class="pulse-pill">Live scoring model</span>
+        </div>
+        <div class="hero-metrics">
+            <article class="metric-card">
+                <span class="metric-label">Detection layers</span>
+                <strong>6</strong>
+                <p>Sender, content, URLs, brand impersonation, domain deception, confidence scoring.</p>
+            </article>
+            <article class="metric-card">
+                <span class="metric-label">Structured findings</span>
+                <strong>10+</strong>
+                <p>Each finding includes evidence, impact explanation, remediation, and confidence.</p>
+            </article>
+            <article class="metric-card">
+                <span class="metric-label">Analyst outputs</span>
+                <strong>SOC-ready</strong>
+                <p>Executive summary, verdict, recommendations, exportable report, and URL investigation views.</p>
+            </article>
+        </div>
+        <div class="threat-layers-stack">
+            <div class="stack-line">
+                <span class="stack-line-icon"><i data-lucide="fingerprint"></i></span>
+                <span>Sender Identity</span>
+                <strong>Impersonation + mismatch checks</strong>
+            </div>
+            <div class="stack-line">
+                <span class="stack-line-icon"><i data-lucide="message-square-warning"></i></span>
+                <span>Content Manipulation</span>
+                <strong>Urgency, fear, and credential lures</strong>
+            </div>
+            <div class="stack-line">
+                <span class="stack-line-icon"><i data-lucide="radar"></i></span>
+                <span>URL &amp; Domain Intelligence</span>
+                <strong>Shorteners, entropy, lookalikes, redirect traps</strong>
+            </div>
+        </div>
+        <div class="hero-console">
+            <div class="console-head">
+                <span>Threat telemetry</span>
+                <span>Enterprise investigation surface</span>
+            </div>
+            <div class="console-grid">
+                <article class="console-card">
+                    <span>Risk categories</span>
+                    <strong>6-layer model</strong>
+                    <p>Focused on analyst-friendly, explainable phishing triage.</p>
+                </article>
+                <article class="console-card">
+                    <span>Outputs</span>
+                    <strong>Severity + Confidence</strong>
+                    <p>From low-risk notifications to critical phishing verdicts.</p>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="analysis-panel" class="section-shell">
+    <div class="section-heading">
+        <div class="section-heading-copy">
+            <span class="section-kicker">Analysis Workspace</span>
+            <h2>Investigate email artifacts with an enterprise-style triage workflow</h2>
+        </div>
+        <div class="section-heading-meta">
+            <p>Load realistic phishing or legitimate samples, or paste a message under investigation. The result page will produce a threat score, category-level breakdowns, triggered rules, and remediation guidance.</p>
+            <div class="section-side-pills">
+                <span class="hud-pill subtle"><i data-lucide="file-search"></i> Structured findings</span>
+                <span class="hud-pill subtle"><i data-lucide="chart-no-axes-combined"></i> Severity scoring</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="analysis-grid">
+        <div class="glass-card form-card">
+            <div class="form-top-strip">
+                <article class="form-strip-card">
+                    <i data-lucide="mail"></i>
+                    <div>
+                        <strong>Email artifact intake</strong>
+                        <p>Paste sender, subject, body, and link metadata for full-spectrum analysis.</p>
+                    </div>
+                </article>
+                <article class="form-strip-card">
+                    <i data-lucide="workflow"></i>
+                    <div>
+                        <strong>Triage workflow</strong>
+                        <p>Analyze, review evidence, export the report, and brief stakeholders fast.</p>
+                    </div>
+                </article>
+            </div>
+            {% if error %}
+            <div class="alert-banner">
+                <i data-lucide="triangle-alert"></i>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            <form id="analysisForm" class="analysis-form" method="post" action="{{ url_for('analyze') }}">
+                <div class="form-grid">
+                    <label class="field">
+                        <span>Sender Display Name</span>
+                        <input type="text" name="sender_display_name" value="{{ form_data.sender_display_name }}" placeholder="Microsoft Security Team">
+                    </label>
+                    <label class="field">
+                        <span>Sender Email Address</span>
+                        <input type="email" name="sender_email_address" value="{{ form_data.sender_email_address }}" placeholder="alerts@example.com">
+                    </label>
+                    <label class="field field-span-2">
+                        <span>Email Subject</span>
+                        <input type="text" name="email_subject" value="{{ form_data.email_subject }}" placeholder="URGENT: Account verification required">
+                    </label>
+                    <label class="field field-span-2">
+                        <span>Email Body</span>
+                        <textarea name="email_body" rows="8" placeholder="Paste the email message body here...">{{ form_data.email_body }}</textarea>
+                    </label>
+                    <label class="field field-span-2">
+                        <span>URLs</span>
+                        <textarea name="urls_text" rows="4" placeholder="One or more URLs, separated by commas or new lines">{{ form_data.urls_text }}</textarea>
+                    </label>
+                    <label class="field">
+                        <span>Displayed Link Text</span>
+                        <input type="text" name="displayed_link_text" value="{{ form_data.displayed_link_text }}" placeholder="https://portal.office.com/secure-message">
+                    </label>
+                    <label class="field">
+                        <span>Actual Destination URL</span>
+                        <input type="text" name="actual_destination_url" value="{{ form_data.actual_destination_url }}" placeholder="https://malicious-site.example/login">
+                    </label>
+                    <label class="field field-span-2">
+                        <span>Raw Email Headers</span>
+                        <textarea name="raw_headers" rows="4" placeholder="Reserved for future header parsing and enrichment workflows">{{ form_data.raw_headers }}</textarea>
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <i data-lucide="radar"></i>
+                        Analyze Threat
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="loadPhishingSample">
+                        <i data-lucide="bug"></i>
+                        Load Phishing Sample
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="loadLegitSample">
+                        <i data-lucide="shield-check"></i>
+                        Load Legitimate Sample
+                    </button>
+                    <button type="button" class="btn btn-ghost" id="clearFormButton">
+                        <i data-lucide="eraser"></i>
+                        Clear Form
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <aside class="glass-card intelligence-panel">
+            <div class="panel-header">
+                <div>
+                    <span class="section-kicker">Built-In Demo Library</span>
+                    <h3>Replay real-world phishing patterns</h3>
+                </div>
+                <span class="panel-badge">Autofill samples</span>
+            </div>
+
+            <div class="sample-group">
+                <h4>Phishing Scenarios</h4>
+                <div class="sample-list">
+                    {% for sample in demo_samples.phishing %}
+                    <button type="button" class="sample-chip" data-sample-id="{{ sample.id }}">
+                        <i data-lucide="triangle-alert"></i>
+                        {{ sample.label }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="sample-group">
+                <h4>Legitimate Scenarios</h4>
+                <div class="sample-list">
+                    {% for sample in demo_samples.legitimate %}
+                    <button type="button" class="sample-chip legitimate" data-sample-id="{{ sample.id }}">
+                        <i data-lucide="shield-check"></i>
+                        {{ sample.label }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="subpanel-grid">
+                <article class="subpanel-card">
+                    <h4>What gets analyzed</h4>
+                    <ul>
+                        <li>Sender display name and mailbox identity</li>
+                        <li>Subject line and social-engineering language</li>
+                        <li>One or more embedded URLs</li>
+                        <li>Displayed vs actual link destinations</li>
+                        <li>Domain composition and brand imitation signals</li>
+                    </ul>
+                </article>
+                <article class="subpanel-card">
+                    <h4>What analysts receive</h4>
+                    <ul>
+                        <li>Weighted threat score and severity</li>
+                        <li>Rule-by-rule evidence and confidence</li>
+                        <li>Suspicious phrase extraction</li>
+                        <li>URL intelligence assessments</li>
+                        <li>Actionable remediation guidance</li>
+                    </ul>
+                </article>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<section id="feature-highlights" class="section-shell">
+    <div class="section-heading">
+        <div>
+            <span class="section-kicker">Feature Highlights</span>
+            <h2>Designed to demo detection engineering depth and product craftsmanship</h2>
+        </div>
+        <p>PhishGuard X is intentionally structured like a premium SaaS security product, with modular backend logic, analyst-centered UX, and a dashboard built for high-signal triage.</p>
+    </div>
+    <div class="card-grid card-grid-3">
+        <article class="glass-card feature-card">
+            <span class="feature-icon-shell"><i data-lucide="fingerprint"></i></span>
+            <h3>Identity Risk Profiling</h3>
+            <p>Detects free-provider misuse, suspicious sender keywords, role impersonation, and display-name/domain inconsistencies.</p>
+        </article>
+        <article class="glass-card feature-card">
+            <span class="feature-icon-shell"><i data-lucide="message-square-warning"></i></span>
+            <h3>Social Engineering Detection</h3>
+            <p>Flags pressure tactics, credential bait, finance themes, generic greetings, formatting abuse, and scam-like phrasing.</p>
+        </article>
+        <article class="glass-card feature-card">
+            <span class="feature-icon-shell"><i data-lucide="link-2-off"></i></span>
+            <h3>URL &amp; Destination Analysis</h3>
+            <p>Identifies shortened links, IP destinations, suspicious TLDs, redirect tricks, long obfuscated paths, and non-HTTPS risk.</p>
+        </article>
+        <article class="glass-card feature-card">
+            <span class="feature-icon-shell"><i data-lucide="binary"></i></span>
+            <h3>Threat Intelligence Heuristics</h3>
+            <p>Simulates domain entropy scoring, suspicious keyword clustering, subdomain depth, random naming patterns, and lookalike logic.</p>
+        </article>
+        <article class="glass-card feature-card">
+            <span class="feature-icon-shell"><i data-lucide="chart-no-axes-combined"></i></span>
+            <h3>Weighted Risk Scoring</h3>
+            <p>Each rule contributes structured evidence, category risk, severity, and confidence to a final 0-100 phishing likelihood score.</p>
+        </article>
+        <article class="glass-card feature-card">
+            <span class="feature-icon-shell"><i data-lucide="file-output"></i></span>
+            <h3>Analyst-Ready Reporting</h3>
+            <p>Copy or export structured JSON/text reports, with executive summaries, verdict language, and remediation recommendations.</p>
+        </article>
+    </div>
+</section>
+
+<section id="how-it-works" class="section-shell">
+    <div class="section-heading">
+        <div>
+            <span class="section-kicker">How It Works</span>
+            <h2>A layered phishing investigation pipeline</h2>
+        </div>
+    </div>
+    <div class="timeline-grid">
+        <article class="glass-card timeline-card">
+            <span class="timeline-step">01</span>
+            <h3>Normalize Inputs</h3>
+            <p>Sender attributes, body text, and URLs are sanitized, normalized, and prepared for rule evaluation and future extensibility.</p>
+        </article>
+        <article class="glass-card timeline-card">
+            <span class="timeline-step">02</span>
+            <h3>Run Detection Layers</h3>
+            <p>Independent modules evaluate message manipulation, credential harvesting, sender identity, URL risk, and domain deception indicators.</p>
+        </article>
+        <article class="glass-card timeline-card">
+            <span class="timeline-step">03</span>
+            <h3>Weight Findings</h3>
+            <p>Structured findings are scored, categorized, and mapped into severity, confidence, and executive-ready verdict language.</p>
+        </article>
+        <article class="glass-card timeline-card">
+            <span class="timeline-step">04</span>
+            <h3>Present Investigation Dashboard</h3>
+            <p>Analysts receive a visually rich dashboard with evidence, suspicious artifacts, rule explanations, and recommended actions.</p>
+        </article>
+    </div>
+</section>
+
+<section id="detection-layers" class="section-shell">
+    <div class="section-heading">
+        <div>
+            <span class="section-kicker">Detection Layers</span>
+            <h2>Six risk categories modeled for enterprise phishing triage</h2>
+        </div>
+    </div>
+    <div class="layer-grid">
+        {% for key, label in category_definitions.items() %}
+        <article class="glass-card layer-card">
+            <span class="layer-accent"></span>
+            <h3>{{ label }}</h3>
+            <p>
+                {% if key == "sender_identity_risk" %}
+                Measures mailbox identity credibility, role spoofing, free-provider abuse, and sender keyword anomalies.
+                {% elif key == "message_manipulation_risk" %}
+                Scores urgency, coercion, formatting abuse, and social-engineering pressure patterns in the message body.
+                {% elif key == "credential_harvesting_risk" %}
+                Detects password, OTP, MFA, payroll, invoice, payment, and identity verification lures.
+                {% elif key == "url_risk" %}
+                Evaluates linked destinations for shorteners, redirects, path obfuscation, suspicious TLDs, and transport risk.
+                {% elif key == "domain_deception_risk" %}
+                Simulates intelligence-style heuristics for entropy, bait keywords, subdomain depth, and random naming patterns.
+                {% else %}
+                Captures brand claims, lookalike domains, sender-brand mismatch, and deceptive trust signaling.
+                {% endif %}
+            </p>
+            <div class="layer-meter-track"><span></span></div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+<section id="why-it-matters" class="section-shell">
+    <div class="section-heading">
+        <div>
+            <span class="section-kicker">Why It Matters</span>
+            <h2>Built to impress both recruiters and security practitioners</h2>
+        </div>
+        <p>This project demonstrates detection engineering judgment, backend design, frontend execution, and product thinking in a single portfolio artifact.</p>
+    </div>
+    <div class="card-grid card-grid-2">
+        <article class="glass-card narrative-card">
+            <h3>Why this is strong for cybersecurity portfolios</h3>
+            <p>It shows applied phishing detection logic, structured scoring, domain heuristics, and clear analyst communication rather than generic CRUD work.</p>
+        </article>
+        <article class="glass-card narrative-card">
+            <h3>Why this is strong for software engineering interviews</h3>
+            <p>It demonstrates modular Python architecture, clean Flask composition, testable utilities, and a polished UI with reusable visual components.</p>
+        </article>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,412 @@
+{% extends "base.html" %}
+
+{% block title %}PhishGuard X | Investigation Dashboard{% endblock %}
+
+{% block body_class %}result-view{% endblock %}
+
+{% block content %}
+<section class="result-header">
+    <div class="result-header-copy">
+        <span class="section-kicker">Investigation Dashboard</span>
+        <h1>Phishing Triage Console</h1>
+        <p>Analysis ID <span class="mono">{{ analysis.analysis_id }}</span> · Generated {{ analysis.analyzed_at }}</p>
+        <div class="result-head-meta">
+            <span class="hud-pill"><i data-lucide="shield-alert"></i>{{ analysis.severity }} Priority</span>
+            <span class="hud-pill subtle"><i data-lucide="shield-check"></i>{{ analysis.confidence }}% Confidence</span>
+            <span class="hud-pill subtle"><i data-lucide="scan-search"></i>{{ analysis.statistics.total_findings }} Findings</span>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button type="button" class="btn btn-secondary" id="copyReportButton">
+            <i data-lucide="copy"></i>
+            Copy Report
+        </button>
+        <button type="button" class="btn btn-primary" id="exportReportButton">
+            <i data-lucide="download"></i>
+            Export Report
+        </button>
+        <a href="{{ url_for('index') }}#analysis-panel" class="btn btn-ghost">
+            <i data-lucide="arrow-left"></i>
+            Analyze Another
+        </a>
+    </div>
+</section>
+
+<section class="dashboard-banner-grid">
+    <article class="glass-card banner-card">
+        <span class="mini-label">Flagged Destinations</span>
+        <strong class="banner-value">{{ analysis.statistics.suspicious_url_count }}</strong>
+        <p>Linked destinations requiring analyst review.</p>
+    </article>
+    <article class="glass-card banner-card">
+        <span class="mini-label">High-Confidence Signals</span>
+        <strong class="banner-value">{{ analysis.statistics.high_confidence_findings }}</strong>
+        <p>Findings with elevated evidence confidence.</p>
+    </article>
+    <article class="glass-card banner-card">
+        <span class="mini-label">Sender Risk</span>
+        <strong class="banner-value">{{ analysis.sender_analysis.risk_score }}/100</strong>
+        <p>Identity credibility and impersonation pressure.</p>
+    </article>
+    <article class="glass-card banner-card">
+        <span class="mini-label">Domain Heuristics</span>
+        <strong class="banner-value">{{ analysis.domain_analysis.overall_score }}/100</strong>
+        <p>Deception and brand-lookalike infrastructure score.</p>
+    </article>
+</section>
+
+<section class="dashboard-grid dashboard-grid-top">
+    <article class="glass-card score-card">
+        <div class="panel-header">
+            <div>
+                <span class="section-kicker">Overall Threat Score</span>
+                <h2>{{ analysis.score }}/100</h2>
+            </div>
+            <span class="severity-pill severity-{{ analysis.severity|lower }}">{{ analysis.severity }}</span>
+        </div>
+        <div class="score-ring-shell">
+            <canvas id="scoreChart" width="260" height="260"></canvas>
+            <div class="score-ring-center">
+                <strong id="scoreCounter" data-score="{{ analysis.score }}">0</strong>
+                <span>Threat score</span>
+            </div>
+        </div>
+        <p class="score-caption">Weighted across sender identity, message manipulation, credential harvesting, URL risk, domain deception, and brand impersonation.</p>
+        <div class="score-card-footer">
+            <div>
+                <span class="mini-label">Confidence</span>
+                <strong>{{ analysis.confidence }}%</strong>
+            </div>
+            <div>
+                <span class="mini-label">Triggered Findings</span>
+                <strong>{{ analysis.statistics.total_findings }}</strong>
+            </div>
+            <div>
+                <span class="mini-label">Suspicious URLs</span>
+                <strong>{{ analysis.statistics.suspicious_url_count }}</strong>
+            </div>
+        </div>
+    </article>
+
+    <article class="glass-card executive-card">
+        <div class="panel-header">
+            <div>
+                <span class="section-kicker">Executive Summary</span>
+                <h2>{{ analysis.verdict }}</h2>
+            </div>
+            <span class="panel-badge">SOC-ready summary</span>
+        </div>
+        <p class="executive-summary">{{ analysis.executive_summary }}</p>
+        <div class="summary-banner severity-banner-{{ analysis.severity|lower }}">
+            <strong>Severity Classification:</strong>
+            <span>{{ analysis.severity }}</span>
+        </div>
+        <div class="meta-grid">
+            <div class="meta-chip">
+                <span>Header Analysis</span>
+                <strong>{{ analysis.header_analysis_status }}</strong>
+            </div>
+            <div class="meta-chip">
+                <span>Sender Trust Assessment</span>
+                <strong>{{ analysis.sender_analysis.trust_assessment }}</strong>
+            </div>
+        </div>
+    </article>
+
+    <article class="glass-card confidence-card">
+        <div class="panel-header">
+            <div>
+                <span class="section-kicker">Confidence</span>
+                <h2>{{ analysis.confidence }}%</h2>
+            </div>
+        </div>
+        <p>{{ analysis.confidence_explanation }}</p>
+        <div class="progress-shell">
+            <div class="progress-bar">
+                <span style="width: {{ analysis.confidence }}%"></span>
+            </div>
+        </div>
+        <div class="verdict-card">
+            <span class="mini-label">Final Verdict</span>
+            <strong>{{ analysis.verdict }}</strong>
+        </div>
+    </article>
+    <article class="glass-card chart-card">
+        <div class="panel-header">
+            <div>
+                <span class="section-kicker">Category Breakdown</span>
+                <h2>Weighted Risk Distribution</h2>
+            </div>
+        </div>
+        <canvas id="categoryChart" height="240"></canvas>
+        <div class="category-meter-list">
+            {% for item in analysis.category_breakdown %}
+            <div class="category-meter">
+                <div class="category-meter-top">
+                    <span>{{ item.label }}</span>
+                    <strong>{{ item.score }}</strong>
+                </div>
+                <div class="mini-progress"><span style="width: {{ item.score }}%"></span></div>
+            </div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="glass-card dashboard-card">
+        <div class="panel-header">
+            <div>
+                <span class="section-kicker">Triggered Rules</span>
+                <h2>Analyst Findings</h2>
+            </div>
+            <span class="panel-badge">{{ analysis.findings|length }} rules fired</span>
+        </div>
+        {% if analysis.findings %}
+        <div class="finding-list">
+            {% for finding in analysis.findings %}
+            <details class="finding-card" {% if loop.first %}open{% endif %}>
+                <summary>
+                    <div class="finding-heading">
+                        <span class="finding-index">{{ "%02d"|format(loop.index) }}</span>
+                        <div>
+                        <h3>{{ finding.title }}</h3>
+                        <p class="finding-meta">
+                            <span class="mono">{{ finding.rule_id }}</span>
+                            <span>{{ category_definitions[finding.category] }}</span>
+                        </p>
+                        </div>
+                    </div>
+                    <div class="finding-stats">
+                        <span class="severity-pill severity-{{ finding.severity|lower }}">{{ finding.severity|capitalize }}</span>
+                        <span class="score-tag">+{{ finding.score_contribution }}</span>
+                    </div>
+                </summary>
+                <div class="finding-body">
+                    <p>{{ finding.explanation }}</p>
+                    <div class="finding-columns">
+                        <div>
+                            <h4>Evidence</h4>
+                            <ul>
+                                {% for item in finding.evidence %}
+                                <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div>
+                            <h4>Recommended Action</h4>
+                            <p>{{ finding.remediation }}</p>
+                            <p class="mini-label">Affected input: {{ finding.affected_input }}</p>
+                            <p class="mini-label">Confidence: {{ (finding.confidence * 100)|round|int }}%</p>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i data-lucide="shield-check"></i>
+            <p>No findings were triggered by the current inputs.</p>
+        </div>
+        {% endif %}
+    </article>
+
+    <article class="glass-card dashboard-card">
+        <div class="panel-header">
+            <div>
+                <span class="section-kicker">Suspicious Indicators</span>
+                <h2>Message Manipulation Signals</h2>
+            </div>
+            <span class="panel-badge">{{ analysis.suspicious_phrases|length }} extracted</span>
+        </div>
+        {% if analysis.suspicious_phrases %}
+        <div class="pill-cloud">
+            {% for phrase in analysis.suspicious_phrases %}
+            <span class="indicator-pill">{{ phrase }}</span>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i data-lucide="sparkles"></i>
+            <p>No strong social-engineering phrases were extracted.</p>
+        </div>
+        {% endif %}
+        <div class="subpanel-grid content-subgrid">
+            <div class="subpanel-card">
+                <h3>Credential Indicators</h3>
+                {% if analysis.content_analysis.credential_indicators %}
+                <ul>
+                    {% for item in analysis.content_analysis.credential_indicators %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p>No credential-bait keywords were directly detected.</p>
+                {% endif %}
+            </div>
+            <div class="subpanel-card">
+                <h3>Formatting Signals</h3>
+                <ul>
+                    <li>Uppercase ratio: {{ analysis.content_analysis.style_signals.uppercase_ratio }}%</li>
+                    <li>Repeated punctuation count: {{ analysis.content_analysis.style_signals.repeated_punctuation_count }}</li>
+                    <li>Weird capitalization: {{ "Yes" if analysis.content_analysis.style_signals.weird_capitalization else "No" }}</li>
+                </ul>
+            </div>
+        </div>
+    </article>
+
+    <article class="glass-card dashboard-card">
+        <div class="panel-header">
+            <div>
+                <span class="section-kicker">Suspicious URLs</span>
+                <h2>Destination Investigation</h2>
+            </div>
+            <span class="panel-badge">{{ analysis.suspicious_urls|length }} flagged</span>
+        </div>
+        {% if analysis.suspicious_urls %}
+        <div class="url-list">
+            {% for item in analysis.suspicious_urls %}
+            <article class="url-card">
+                <div class="url-card-header">
+                    <div>
+                        <h3>{{ item.registered_domain or item.hostname }}</h3>
+                        <p class="mono">{{ item.url }}</p>
+                        <div class="url-meta-pills">
+                            <span>{{ item.scheme|upper }}</span>
+                            {% if item.tld %}<span>.{{ item.tld }}</span>{% endif %}
+                            {% if item.hostname %}<span>{{ item.hostname }}</span>{% endif %}
+                        </div>
+                    </div>
+                    <div class="finding-stats">
+                        <span class="severity-pill severity-{{ item.severity|lower }}">{{ item.severity }}</span>
+                        <span class="score-tag">{{ item.risk_score }}/100</span>
+                    </div>
+                </div>
+                <ul>
+                    {% for reason in item.indicators %}
+                    <li>{{ reason }}</li>
+                    {% endfor %}
+                </ul>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i data-lucide="link"></i>
+            <p>No suspicious URLs were detected in the analyzed content.</p>
+        </div>
+        {% endif %}
+    </article>
+
+    <article class="glass-card dashboard-card">
+        <div class="panel-header">
+            <div>
+                <span class="section-kicker">Sender Identity Analysis</span>
+                <h2>Trust Assessment</h2>
+            </div>
+        </div>
+        <div class="evidence-grid">
+            <div class="evidence-item">
+                <span>Display name</span>
+                <strong>{{ analysis.sender_analysis.display_name or "Not provided" }}</strong>
+            </div>
+            <div class="evidence-item">
+                <span>Email address</span>
+                <strong>{{ analysis.sender_analysis.email_address or "Not provided" }}</strong>
+            </div>
+            <div class="evidence-item">
+                <span>Registered domain</span>
+                <strong>{{ analysis.sender_analysis.registered_domain or "Unavailable" }}</strong>
+            </div>
+            <div class="evidence-item">
+                <span>Sender risk score</span>
+                <strong>{{ analysis.sender_analysis.risk_score }}/100</strong>
+            </div>
+        </div>
+        <div class="identity-badge-row">
+            <span class="hud-pill subtle"><i data-lucide="mail"></i>{{ analysis.sender_analysis.registered_domain or "Unknown domain" }}</span>
+            <span class="hud-pill subtle"><i data-lucide="building-2"></i>{{ analysis.sender_analysis.brand_spoofed or "No confirmed brand spoof" }}</span>
+        </div>
+        <div class="subpanel-grid">
+            <div class="subpanel-card">
+                <h3>Identity Signals</h3>
+                <ul>
+                    <li>Free provider: {{ "Yes" if analysis.sender_analysis.free_provider else "No" }}</li>
+                    <li>Suspicious local-part hits: {{ analysis.sender_analysis.local_part_hits|join(", ") if analysis.sender_analysis.local_part_hits else "None" }}</li>
+                    <li>Role impersonation cues: {{ analysis.sender_analysis.corporate_role_hits|join(", ") if analysis.sender_analysis.corporate_role_hits else "None" }}</li>
+                </ul>
+            </div>
+            <div class="subpanel-card">
+                <h3>Brand Claims</h3>
+                <ul>
+                    <li>Claimed brands: {{ analysis.sender_analysis.brand_claims|join(", ") if analysis.sender_analysis.brand_claims else "None" }}</li>
+                    <li>Spoofed brand detected: {{ analysis.sender_analysis.brand_spoofed or "No" }}</li>
+                </ul>
+            </div>
+        </div>
+    </article>
+
+    <article class="glass-card dashboard-card">
+        <div class="panel-header">
+            <div>
+                <span class="section-kicker">Domain Deception Analysis</span>
+                <h2>Intelligence-Style Heuristics</h2>
+            </div>
+            <span class="panel-badge">{{ analysis.domain_analysis.overall_score }}/100</span>
+        </div>
+        <p>{{ analysis.domain_analysis.summary }}</p>
+        {% if analysis.domain_analysis.domains_reviewed %}
+        <div class="domain-list">
+            {% for item in analysis.domain_analysis.domains_reviewed %}
+            <article class="subpanel-card domain-card">
+                <div class="url-card-header">
+                    <div>
+                        <h3>{{ item.domain }}</h3>
+                        <p>{{ item.registered_domain }}</p>
+                    </div>
+                    <span class="severity-pill severity-{{ item.risk_level|lower }}">{{ item.risk_level }}</span>
+                </div>
+                <ul>
+                    <li>Entropy: {{ item.entropy }}</li>
+                    <li>Subdomain depth: {{ item.subdomain_depth }}</li>
+                    <li>Keyword hits: {{ item.keyword_hits|join(", ") if item.keyword_hits else "None" }}</li>
+                    <li>Likely brand spoof: {{ item.likely_brand_spoof or "No" }}</li>
+                </ul>
+                {% if item.indicators %}
+                <div class="domain-indicators-cloud">
+                    {% for signal in item.indicators[:3] %}
+                    <span class="indicator-pill">{{ signal }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i data-lucide="scan-search"></i>
+            <p>No domain artifacts were available for deeper heuristic review.</p>
+        </div>
+        {% endif %}
+    </article>
+
+    <article class="glass-card dashboard-card">
+        <div class="panel-header">
+            <div>
+                <span class="section-kicker">Recommendations</span>
+                <h2>Remediation Guidance</h2>
+            </div>
+        </div>
+        <ul class="recommendation-list">
+            {% for item in analysis.recommendations %}
+            <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
+    </article>
+</section>
+{% endblock %}
+
+{% block page_data %}
+<script id="analysisData" type="application/json">{{ analysis | tojson }}</script>
+{% endblock %}

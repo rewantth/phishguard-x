@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="PhishGuard X is an advanced phishing detection and email threat analysis suite for SOC teams and defenders.">
+    <title>{% block title %}PhishGuard X{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script defer src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="{% block body_class %}app-shell{% endblock %}">
+    <div class="page-backdrop">
+        <div class="gradient-orb orb-one"></div>
+        <div class="gradient-orb orb-two"></div>
+        <div class="cyber-grid"></div>
+        <div class="backdrop-noise"></div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay" aria-hidden="true">
+        <div class="loading-card glass-card">
+            <div class="loader-ring"></div>
+            <h3>Running Threat Analysis</h3>
+            <p>Scoring sender identity, message manipulation, URL deception, and domain intelligence layers.</p>
+        </div>
+    </div>
+
+    <header class="topbar">
+        <nav class="nav-shell">
+            <a href="{{ url_for('index') }}" class="brand-mark">
+                <span class="brand-glyph">
+                    <i data-lucide="shield-alert"></i>
+                </span>
+                <span class="brand-copy">
+                    <strong>PhishGuard X</strong>
+                    <span>Intelligence &amp; Threat Analysis Suite</span>
+                </span>
+            </a>
+            <div class="nav-center">
+                <div class="nav-links">
+                    <a href="{{ url_for('index') }}#analysis-panel">Analyze</a>
+                    <a href="{{ url_for('index') }}#how-it-works">How It Works</a>
+                    <a href="{{ url_for('index') }}#detection-layers">Detection Layers</a>
+                    <a href="{{ url_for('index') }}#why-it-matters">Why It Matters</a>
+                </div>
+                <div class="nav-meta">
+                    <span class="hud-pill">
+                        <i data-lucide="activity"></i>
+                        Detection Engine Online
+                    </span>
+                    <span class="hud-pill subtle">
+                        <i data-lucide="shield"></i>
+                        Analyst Workspace
+                    </span>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <a href="{{ url_for('index') }}#analysis-panel" class="btn btn-ghost">Start Investigation</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main-shell">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-brandline">
+                    <span class="brand-glyph footer-glyph">
+                        <i data-lucide="waypoints"></i>
+                    </span>
+                    <div>
+                        <h4>PhishGuard X</h4>
+                        <span>Premium anti-phishing intelligence workspace</span>
+                    </div>
+                </div>
+                <p>Enterprise-style phishing triage, intelligence heuristics, and executive-grade threat reporting for defenders.</p>
+            </div>
+            <div>
+                <h4>Use Cases</h4>
+                <ul>
+                    <li>SOC triage</li>
+                    <li>Email security review</li>
+                    <li>Phishing response</li>
+                    <li>Detection engineering demos</li>
+                </ul>
+            </div>
+            <div>
+                <h4>Safety</h4>
+                <p>This product is designed for defensive cybersecurity, phishing awareness, and secure analysis workflows only.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        window.PHISHGUARD_SAMPLES = {{ demo_samples | default({}, true) | tojson }};
+        window.PHISHGUARD_CATEGORY_LABELS = {{ category_definitions | default({}, true) | tojson }};
+    </script>
+    {% block page_data %}{% endblock %}
+    <script defer src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
