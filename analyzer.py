@@ -9,6 +9,7 @@ from uuid import uuid4
 from constants import MAX_FIELD_LENGTHS
 from domain_checks import analyze_domain_deception
 from email_checks import analyze_email_content
+from header_checks import analyze_headers
 from scoring import score_findings
 from sender_checks import analyze_sender_identity
 from url_checks import analyze_urls
@@ -24,6 +25,8 @@ from utils import (
 
 
 def normalize_input(payload: dict[str, Any]) -> AnalysisInput:
+    if not isinstance(payload, dict):
+        raise ValueError("Analysis input must be a JSON object of email attributes.")
     sender_display_name = safe_text(payload.get("sender_display_name"), MAX_FIELD_LENGTHS["sender_display_name"])
     sender_email_address = safe_text(payload.get("sender_email_address"), MAX_FIELD_LENGTHS["sender_email_address"])
     email_subject = safe_text(payload.get("email_subject"), MAX_FIELD_LENGTHS["email_subject"])
@@ -98,12 +101,14 @@ def analyze_email_threat(payload: dict[str, Any]) -> dict[str, Any]:
         f"{normalized.email_subject} {normalized.email_body}",
         normalized.sender_display_name,
     )
+    header_results = analyze_headers(normalized.raw_headers, normalized.sender_email_address)
 
     findings = [
         *content_results["findings"],
         *sender_results["findings"],
         *url_results["findings"],
         *domain_results["findings"],
+        *header_results["findings"],
     ]
     findings = sorted(findings, key=lambda item: item.score_contribution, reverse=True)
 
@@ -153,11 +158,8 @@ def analyze_email_threat(payload: dict[str, Any]) -> dict[str, Any]:
         "url_analysis": url_results["assessment"],
         "suspicious_urls": url_results["suspicious_urls"],
         "domain_analysis": domain_results["assessment"],
-        "header_analysis_status": (
-            "Raw headers were supplied, but advanced header parsing is not enabled in this release."
-            if normalized.raw_headers
-            else "No raw headers were provided."
-        ),
+        "header_analysis": header_results["assessment"],
+        "header_analysis_status": header_results["assessment"]["summary"],
     }
     result["recommendations"] = build_recommendations(result)
     result["statistics"] = {

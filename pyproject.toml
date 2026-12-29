@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phishguard-x"
+version = "2.0.0"
+description = "Phishing detection and email threat analysis with a web UI, JSON API, and CLI."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+dependencies = [
+    "Flask>=3.0.0,<4.0.0",
+]
+
+[project.optional-dependencies]
+server = ["gunicorn>=21.2.0,<23.0.0"]
+dev = ["pytest>=8.0.0,<9.0.0"]
+
+[project.scripts]
+phishguard = "cli:main"
+
+[tool.setuptools]
+py-modules = [
+    "analyzer",
+    "app",
+    "cli",
+    "constants",
+    "domain_checks",
+    "email_checks",
+    "header_checks",
+    "intelligence",
+    "scanner",
+    "scoring",
+    "sender_checks",
+    "url_checks",
+    "utils",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

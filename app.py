@@ -6,10 +6,13 @@ from flask import Flask, jsonify, render_template, request
 
 from analyzer import analyze_email_threat
 from constants import CATEGORY_DEFINITIONS, SAMPLE_LIBRARY
+from scanner import read_urls_from_text, scan_urls
 
 
 app = Flask(__name__)
 app.config["JSON_SORT_KEYS"] = False
+# Cap request bodies so a single oversized submission cannot exhaust memory.
+app.config["MAX_CONTENT_LENGTH"] = 512 * 1024
 
 
 def empty_form_data() -> dict[str, str]:
@@ -76,9 +79,55 @@ def analyze_api():
         return jsonify({"error": str(exc)}), 400
 
 
+@app.route("/scan", methods=["GET", "POST"])
+def scan_page():
+    urls_text = ""
+    report = None
+    error = None
+    if request.method == "POST":
+        urls_text = request.form.get("urls_text", "")
+        urls = read_urls_from_text(urls_text)
+        if not urls:
+            error = "Enter at least one URL to scan."
+        else:
+            report = scan_urls(urls)
+    return render_template(
+        "scan.html",
+        sample_library=SAMPLE_LIBRARY,
+        category_definitions=CATEGORY_DEFINITIONS,
+        urls_text=urls_text,
+        report=report,
+        error=error,
+    )
+
+
+@app.post("/api/scan")
+def scan_api():
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Request body must be a JSON object."}), 400
+    urls = payload.get("urls")
+    if urls is None and isinstance(payload.get("urls_text"), str):
+        urls = read_urls_from_text(payload["urls_text"])
+    if not isinstance(urls, list) or not urls:
+        return jsonify({"error": "Provide a non-empty 'urls' array or 'urls_text' string."}), 400
+    return jsonify(scan_urls([str(url) for url in urls]))
+
+
 @app.get("/health")
 def health():
     return jsonify({"status": "ok", "service": "PhishGuard X"})
+
+
+@app.errorhandler(413)
+def handle_payload_too_large(_error):
+    return render_template(
+        "index.html",
+        sample_library=SAMPLE_LIBRARY,
+        category_definitions=CATEGORY_DEFINITIONS,
+        form_data=empty_form_data(),
+        error="The submitted content was too large to analyze.",
+    ), 413
 
 
 @app.errorhandler(404)

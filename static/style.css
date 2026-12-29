@@ -1917,3 +1917,94 @@ body::before {
         transform: none;
     }
 }
+
+/* Bulk URL scan page */
+.scan-card {
+    max-width: 1080px;
+    margin: 2.5rem auto;
+    padding: 2rem;
+}
+
+.scan-intro {
+    color: var(--text-muted, #9aa4bf);
+    margin-bottom: 1.25rem;
+}
+
+.scan-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.scan-textarea {
+    width: 100%;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.9rem;
+    padding: 0.9rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(10, 14, 28, 0.6);
+    color: inherit;
+    resize: vertical;
+}
+
+.scan-form .btn {
+    align-self: flex-start;
+}
+
+.scan-error {
+    color: #ff7a7a;
+    margin-bottom: 1rem;
+}
+
+.scan-summary {
+    margin: 1rem 0;
+    font-size: 0.95rem;
+}
+
+.scan-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.scan-table th,
+.scan-table td {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0.55rem 0.7rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+.scan-table th {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.scan-url {
+    word-break: break-all;
+    max-width: 28rem;
+    font-family: "IBM Plex Mono", monospace;
+}
+
+.scan-score {
+    text-align: right;
+}
+
+.scan-sev {
+    font-weight: 600;
+}
+
+.scan-sev-critical { color: #ff6b6b; }
+.scan-sev-high { color: #ff9f6b; }
+.scan-sev-medium { color: #ffd36b; }
+.scan-sev-low { color: #7ee081; }
+
+.scan-table ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.scan-muted {
+    color: var(--text-muted, #9aa4bf);
+}

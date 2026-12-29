@@ -234,6 +234,12 @@ REDIRECT_PARAMETERS = {
     "destination",
 }
 
+AUTH_RESULT_METHODS = ("spf", "dkim", "dmarc")
+
+AUTH_FAILURE_VALUES = {"fail", "softfail", "permerror", "temperror", "none", "neutral"}
+
+HEADER_DISPLAY_LIMIT = 12
+
 BRAND_DOMAINS = {
     "microsoft": {"microsoft.com", "office.com", "office365.com", "outlook.com", "live.com"},
     "google": {"google.com", "gmail.com", "googlemail.com"},
