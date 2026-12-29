@@ -1,181 +1,167 @@
-# PhishGuard X — Intelligence & Threat Analysis Suite
+# PhishGuard X
 
-PhishGuard X is a phishing detection and email threat analysis application for reviewing suspicious messages and linked destinations. It analyzes sender identity, message content, URLs, and domain-deception indicators to produce a threat score, structured findings, confidence metrics, remediation guidance, and an investigation dashboard.
+PhishGuard X looks at a suspicious email and tells you why it might be phishing. You give it the sender,
+subject, body, any links, and optionally the raw headers, and it returns a risk score from 0 to 100, a
+severity band, and a list of the specific signals that fired. Every signal comes with an explanation and
+a suggested next step, so the output is something you can act on rather than a single opaque number.
 
-## Product Overview
+It runs as a small Flask web app, a JSON API, and a command-line tool. The detection logic is plain
+rule-based Python, so you can read exactly how each score is produced.
 
-The platform accepts sender identity details, subject lines, email bodies, URLs, displayed-vs-actual link artifacts, and optional raw header input. A modular rule engine evaluates message manipulation, credential harvesting, URL risk, domain deception, and brand impersonation to support phishing review workflows.
+## What's new in this version
 
-## Feature Highlights
+- Bulk URL scanning. Paste or feed in a list of URLs (plain text or a CSV) and get back one report that
+  scores each URL, sorts them by severity, and lists the exact signals that fired for each one. Reports
+  export to JSON or to a standalone HTML page. This is available from the web UI (`/scan`), the JSON API
+  (`POST /api/scan`), and the CLI (`phishguard scan`).
+- Raw email header analysis. If you paste the message headers, PhishGuard X now parses them and checks
+  for SPF, DKIM, and DMARC results that did not pass, a Reply-To or Return-Path domain that does not
+  match the From domain, and a sending chain that starts from a bare IP address. Previous versions
+  accepted headers but did nothing with them.
+- A command-line interface with two subcommands, `analyze` and `scan`, for use in scripts and pipelines.
+- Input and request hardening: non-object payloads are rejected cleanly, and the web app caps request
+  body size.
+- Packaging with `pyproject.toml`, a Dockerfile, and a GitHub Actions workflow that runs the tests on
+  Python 3.9 through 3.12 and builds and health-checks the container image.
+- The committed virtual environment that was checked into the repository by mistake has been removed.
 
-- Dark-mode investigation interface with chart-based threat visualizations
-- Flask backend with clean, modular phishing detection architecture
-- Weighted scoring engine with severity mapping and confidence calculation
-- Structured finding objects with rule IDs, evidence, remediation, and confidence
-- URL risk analysis for shorteners, IP links, risky TLDs, redirects, and obfuscation
-- Sender identity analysis for impersonation, free-provider misuse, and brand mismatch
-- Domain intelligence-style heuristics for entropy, trust wording, and lookalike detection
-- Investigation dashboard with score visualizations, collapsible findings, and exportable reports
-- Included phishing and legitimate sample library
-- Unit tests validating scoring and core phishing detections
+## How it works
 
-## Architecture Overview
+You provide whatever you have about a message. A set of detection modules each inspect one aspect of it
+and emit findings. Each finding is a small record with a rule ID, a category, a severity, a score
+contribution, an explanation, the evidence that triggered it, and a remediation note. The scoring module
+adds up the contributions, maps the total to a severity band, and estimates a confidence level based on
+how many independent signal families agreed.
 
-PhishGuard X is split into small, extendable modules:
+The detection modules are:
 
-- `app.py` handles the Flask routes, page rendering, API mode, and error handling.
-- `analyzer.py` orchestrates normalization, detection modules, scoring, and final result assembly.
-- `email_checks.py` inspects message content for urgency, coercion, credential bait, and scam-like phrasing.
-- `sender_checks.py` evaluates sender identity risk, free-provider abuse, and impersonation patterns.
-- `url_checks.py` analyzes URL structure, redirects, risky TLDs, shorteners, IP destinations, and mismatch signals.
-- `domain_checks.py` aggregates intelligence-style deception heuristics across sender and linked domains.
-- `intelligence.py` applies domain analysis for entropy, random naming style, trust wording, and brand spoofing.
-- `scoring.py` calculates weighted category scores, final severity, confidence, summaries, and verdicts.
-- `utils.py` contains shared dataclasses, normalization helpers, URL/domain parsing, and evidence builders.
-- `templates/` and `static/` provide the web interface and client-side report actions.
+- `email_checks.py` reads the subject and body for urgency, fear, credential requests, payroll and
+  payment bait, generic greetings, and scam-style phrasing.
+- `sender_checks.py` looks at the sender address and display name for impersonation, use of a free email
+  provider for a corporate identity, and brand claims that do not match the sending domain.
+- `url_checks.py` inspects links for shorteners, IP-address destinations, risky TLDs, redirects,
+  obfuscation, and display-text that disagrees with the real destination.
+- `domain_checks.py` and `intelligence.py` score domains for entropy, trust-building keywords, deep
+  subdomains, and lookalike brand names.
+- `header_checks.py` parses raw headers for authentication failures and sender or routing mismatches.
 
-## Detection Engine Explanation
+`analyzer.py` runs the modules, collects the findings, and assembles the final result. `scanner.py`
+builds the bulk URL report on top of the URL engine.
 
-The detection engine is rule-based by design so that every output is explainable. Each triggered rule emits a structured finding with:
+## Running it
 
-- `rule_id`
-- `title`
-- `category`
-- `severity`
-- `score_contribution`
-- `explanation`
-- `evidence`
-- `affected_input`
-- `remediation`
-- `confidence`
-
-The platform inspects:
-
-- Urgency, fear, forced action, credential harvesting, payroll bait, and scam formatting
-- Suspicious sender local parts, role impersonation, brand claims, and display-name/domain mismatch
-- URL shorteners, risky TLDs, IP-hosted links, redirects, obfuscation, and deceptive login wording
-- Domain entropy, trust wording, suspicious keyword clusters, deep subdomains, and likely lookalike domains
-
-## Scoring Methodology
-
-- Every rule contributes a weighted score based on signal severity and confidence.
-- Total score is normalized to a 0–100 phishing likelihood scale.
-- Severity mapping:
-  - `0–24` = Low
-  - `25–49` = Medium
-  - `50–74` = High
-  - `75–100` = Critical
-- Category breakdowns are maintained for:
-  - Sender Identity Risk
-  - Message Manipulation Risk
-  - Credential Harvesting Risk
-  - URL Risk
-  - Domain Deception Risk
-  - Brand Impersonation Risk
-- Confidence is derived from weighted finding confidence, evidence diversity, and signal volume.
-
-## Folder Structure
-
-```text
-.
-├── app.py
-├── analyzer.py
-├── constants.py
-├── domain_checks.py
-├── email_checks.py
-├── intelligence.py
-├── requirements.txt
-├── scoring.py
-├── sender_checks.py
-├── url_checks.py
-├── utils.py
-├── static
-│   ├── assets
-│   ├── script.js
-│   └── style.css
-├── templates
-│   ├── base.html
-│   ├── index.html
-│   └── result.html
-└── tests
-    ├── test_analyzer.py
-    ├── test_email_checks.py
-    ├── test_scoring.py
-    ├── test_sender_checks.py
-    └── test_url_checks.py
-```
-
-## Installation Steps
-
-1. Create and activate a virtual environment.
-2. Install dependencies from `requirements.txt`.
-3. Run the Flask app locally.
-4. Open the application in your browser and load one of the included sample messages.
-
-## Local Run Instructions
+### Web app
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python app.py
 ```
 
-Then open `http://127.0.0.1:5000`.
+Then open `http://127.0.0.1:5000`. Use the sample buttons on the home page to load example phishing and
+legitimate messages, or go to `http://127.0.0.1:5000/scan` for the bulk URL scanner.
 
-## Running Tests
+### Command line
+
+Install the project (or just run `python cli.py`) and analyze a single message:
 
 ```bash
+phishguard analyze \
+  --sender-name "Microsoft Security Team" \
+  --sender-email "security-alert@secure-microsoft-login.xyz" \
+  --subject "Verify immediately" \
+  --body "Confirm your password and MFA code now." \
+  --format text
+```
+
+You can also pass the whole payload as JSON on stdin with `--json-file -`, and point `--headers-file` at
+a file of raw headers. Pass `--fail-on-risk` to exit with code 2 when the verdict is High or Critical,
+which is useful in a pipeline.
+
+Bulk-scan a list of URLs and write both report formats:
+
+```bash
+phishguard scan --input urls.txt --json-out report.json --html-out report.html
+```
+
+`--input` accepts a text file with one URL per line or a CSV (it uses a column named `url`, or the one
+you name with `--column`, or the first column).
+
+### Docker
+
+```bash
+docker build -t phishguard-x .
+docker run -p 8000:8000 phishguard-x
+```
+
+The image runs the app under gunicorn and exposes a health check at `/health`.
+
+## JSON API
+
+- `POST /api/analyze` takes a JSON object with the email fields and returns the full analysis.
+- `POST /api/scan` takes `{"urls": [...]}` or `{"urls_text": "..."}` and returns the bulk report.
+- `GET /health` returns a small status object.
+
+```bash
+curl -s -X POST http://127.0.0.1:5000/api/scan \
+  -H "Content-Type: application/json" \
+  -d '{"urls": ["http://192.168.10.55/login", "https://bit.ly/x"]}'
+```
+
+## Scoring
+
+Scores run from 0 to 100 and map to severity bands: 0 to 24 is Low, 25 to 49 is Medium, 50 to 74 is
+High, and 75 to 100 is Critical. Findings are grouped into six categories: sender identity, message
+manipulation, credential harvesting, URL risk, domain deception, and brand impersonation. Confidence is
+derived from the weighted confidence of the findings, how many categories were involved, and how many
+findings fired in total.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
 pytest
 ```
 
-## Example Test Inputs
+The suite covers the scoring math, each detection module, the header parser, the bulk scanner, the CLI,
+and the Flask routes.
 
-Use the built-in sample buttons for:
+## Project layout
 
-- Microsoft account suspension alert
-- Bank verification message
-- Payroll direct deposit update request
-- Package delivery message
-- University account warning
-- Legitimate HR announcement
-- Legitimate Microsoft password reset notification
-- Legitimate university notice
-- Legitimate internal IT maintenance email
+```text
+.
+├── app.py              Flask routes, web UI, JSON API, error handling
+├── analyzer.py         Orchestration and result assembly
+├── scanner.py          Bulk URL scanning and report export
+├── cli.py              Command-line interface
+├── header_checks.py    Raw header parsing and authentication checks
+├── email_checks.py     Subject and body analysis
+├── sender_checks.py    Sender identity analysis
+├── url_checks.py        URL analysis
+├── domain_checks.py    Domain deception analysis
+├── intelligence.py     Domain scoring heuristics
+├── scoring.py          Weighted scoring, severity, confidence
+├── constants.py        Patterns, sample library, shared data
+├── utils.py            Dataclasses and helpers
+├── templates/          Web interface
+├── static/             CSS and client-side report actions
+└── tests/              Test suite
+```
 
-## Planned Enhancements
+## Scope
 
-- WHOIS and domain age enrichment
-- URL and domain reputation enrichment
-- Full raw email header parsing and SPF/DKIM/DMARC analysis
-- Attachment metadata and malware scanning workflow
-- ML phishing classifier and ensemble decisioning
-- REST API mode for ingestion from secure mail pipelines
-- Browser extension for quick link analysis
-- Admin analytics dashboard with trends and detection metrics
-- User submission history and analyst notes
-- Campaign clustering and sender infrastructure correlation
-- SIEM/SOAR export integrations
-- Real-time threat intelligence feeds
+PhishGuard X is for defensive analysis, triage, and awareness. It inspects messages that are given to it
+and explains the risk. It does not send email, collect credentials, or deliver phishing, and the domain
+heuristics are structural: they do not perform live WHOIS, reputation, or DNS lookups.
 
-## Deployment Notes
+## Possible next steps
 
-For Render, Railway, Fly.io, or similar platforms:
-
-- Use `gunicorn app:app` as the production start command.
-- Set Python version in your deployment environment if needed.
-- Install dependencies from `requirements.txt`.
-- Optionally disable Flask debug mode and place the app behind a reverse proxy or platform TLS edge.
-
-## Security Disclaimer
-
-PhishGuard X is limited to defensive phishing analysis, education, and awareness. It does not include email spoofing, credential collection, phishing delivery, or other misuse-oriented functionality.
-
-## Future Enhancement Roadmap
-
-- Domain age and registration enrichment
+- WHOIS and domain-age enrichment
 - Reputation feeds and sandbox detonation links
-- Campaign correlation by infrastructure and subject clustering
-- Case management workflows
-- Multi-tenant SaaS administration and RBAC
-- Browser-based extension and mail client add-ins
+- Full SPF, DKIM, and DMARC record validation rather than reading reported results
+- Saved scan history and analyst notes
+
+## License
+
+MIT. See [LICENSE](LICENSE).
